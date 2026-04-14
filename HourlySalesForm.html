@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hourly Sales Entry — Alan Scott Retail Limited</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1a2b3c;
+    --navy-dark: #0f1e2b;
+    --navy-mid: #243447;
+    --orange: #f5a623;
+    --orange-dark: #e09010;
+    --white: #ffffff;
+    --light: #f4f6f9;
+    --muted: #8a9bb0;
+    --border: #2e4057;
+    --success: #27ae60;
+    --error: #e74c3c;
+    --locked: #c0392b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--navy-dark);
+    min-height: 100vh;
+    color: var(--white);
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(245,166,35,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(26,43,60,0.9) 0%, transparent 60%);
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--navy-dark);
+    border-bottom: 3px solid var(--orange);
+    padding: 18px 40px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  .logo-svg {
+    display: block;
+  }
+
+  .header-divider {
+    width: 1px;
+    height: 40px;
+    background: var(--border);
+    margin: 0 8px;
+  }
+
+  .header-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .header-time {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .current-time {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--orange);
+    letter-spacing: 0.04em;
+  }
+
+  .current-date {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── MAIN CONTAINER ── */
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 20px 60px;
+  }
+
+  .page-heading {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 6px;
+  }
+
+  .page-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: 0.02em;
+    margin-bottom: 32px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--navy-mid);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--orange), transparent);
+  }
+
+  .card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── FORM GRID ── */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-group.full {
+    grid-column: 1 / -1;
+  }
+
+  label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  label span.req {
+    color: var(--orange);
+    margin-left: 2px;
+  }
+
+  select, input[type="text"], input[type="number"], input[type="date"] {
+    background: var(--navy-dark);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 12px 14px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a9bb0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+
+  select:focus, input:focus {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(245,166,35,0.12);
+  }
+
+  select option {
+    background: var(--navy-dark);
+    color: var(--white);
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    opacity: 0.4;
+  }
+
+  /* ── HOUR SLOTS ── */
+  .hour-slot {
+    background: var(--navy-dark);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    transition: border-color 0.2s;
+    position: relative;
+  }
+
+  .hour-slot.active {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(245,166,35,0.08);
+  }
+
+  .hour-slot.submitted {
+    border-color: var(--success);
+    opacity: 0.7;
+  }
+
+  .hour-slot.locked {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .hour-slot-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .hour-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--white);
+  }
+
+  .slot-badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .slot-badge.active { background: rgba(245,166,35,0.15); color: var(--orange); }
+  .slot-badge.submitted { background: rgba(39,174,96,0.15); color: var(--success); }
+  .slot-badge.pending { background: rgba(138,155,176,0.1); color: var(--muted); }
+
+  .slot-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+
+  .slot-fields input {
+    font-size: 14px;
+    padding: 9px 12px;
+  }
+
+  .slot-fields label {
+    font-size: 10px;
+  }
+
+  /* ── SUBMIT BUTTON ── */
+  .btn-submit {
+    background: var(--orange);
+    color: var(--navy-dark);
+    border: none;
+    border-radius: 8px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 14px 32px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 10px;
+    transition: background 0.2s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-submit:hover { background: var(--orange-dark); }
+  .btn-submit:active { transform: scale(0.99); }
+  .btn-submit:disabled {
+    background: var(--border);
+    color: var(--muted);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* ── LOCKED MESSAGE ── */
+  .lock-overlay {
+    display: none;
+    background: rgba(15,30,43,0.96);
+    border: 1.5px solid var(--locked);
+    border-radius: 12px;
+    padding: 32px;
+    text-align: center;
+    margin-bottom: 20px;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .lock-overlay.show { display: block; }
+
+  .lock-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+  }
+
+  .lock-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--locked);
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+
+  .lock-msg {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .next-unlock {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--orange);
+  }
+
+  /* ── SUCCESS TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--success);
+    color: white;
+    padding: 14px 22px;
+    border-radius: 10px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 999;
+  }
+
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-bar-wrap {
+    background: var(--border);
+    border-radius: 4px;
+    height: 4px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--orange), #ffca6e);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  .progress-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    .header { padding: 14px 16px; }
+    .container { padding: 24px 14px 50px; }
+    .card { padding: 20px 16px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .slot-fields { grid-template-columns: 1fr; }
+    .page-title { font-size: 28px; }
+    .current-time { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <!-- SVG Logo — Alan Scott Retail Limited (pixel-accurate) -->
+  <svg width="200" height="68" viewBox="0 0 200 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Row 1: "Alan Scott" with orange circle replacing first "o" in Scott -->
+    <!-- "Alan Sc" segment -->
+    <text x="26" y="16" font-family="'Barlow', sans-serif" font-weight="700" font-size="14" fill="#ffffff" text-anchor="middle" letter-spacing="0.3">Alan Sc</text>
+    <!-- Orange circle (the "o") centered around x=58 -->
+    <circle cx="59" cy="11" r="7" fill="#f5a623"/>
+    <!-- Upward chart line inside circle -->
+    <polyline points="55.5,14 58,11.5 60,13 63,8.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <!-- "tt" after circle -->
+    <text x="70" y="16" font-family="'Barlow', sans-serif" font-weight="700" font-size="14" fill="#ffffff" letter-spacing="0.3">tt</text>
+
+    <!-- Row 2: RETAIL — large condensed bold -->
+    <!-- Full RETAIL text but we'll hide the dot of "i" and replace with orange square -->
+    <!-- RETA rendered together -->
+    <text x="0" y="54" font-family="'Barlow Condensed', sans-serif" font-weight="900" font-size="44" fill="#ffffff" letter-spacing="1">RETA</text>
+    <!-- "i" stem only — we manually draw it without dot -->
+    <!-- Draw rectangle for i-stem -->
+    <rect x="122" y="27" width="8" height="27" rx="0" fill="#ffffff"/>
+    <!-- Orange square replacing i-dot -->
+    <rect x="122" y="16" width="9" height="9" rx="1.5" fill="#f5a623"/>
+    <!-- "L" after i -->
+    <text x="133" y="54" font-family="'Barlow Condensed', sans-serif" font-weight="900" font-size="44" fill="#ffffff" letter-spacing="1">L</text>
+
+    <!-- Row 3: LIMITED -->
+    <text x="100" y="66" font-family="'Barlow Condensed', sans-serif" font-weight="400" font-size="10.5" fill="#8a9bb0" text-anchor="middle" letter-spacing="5">LIMITED</text>
+  </svg>
+  <div class="header-divider"></div>
+  <span class="header-title">Store Sales Portal</span>
+  <div class="header-time">
+    <div class="current-time" id="clock">--:--</div>
+    <div class="current-date" id="dateline">Loading...</div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="container">
+  <div class="page-heading">Hourly Reporting</div>
+  <div class="page-title">Sales Entry Form</div>
+
+  <!-- LOCK OVERLAY -->
+  <div class="lock-overlay" id="lockOverlay">
+    <div class="lock-icon">🔒</div>
+    <div class="lock-title">Entry Submitted</div>
+    <div class="lock-msg">This hour's data has been recorded. Next slot opens at:</div>
+    <div class="next-unlock" id="nextUnlockTime">—</div>
+  </div>
+
+  <!-- STORE INFO CARD -->
+  <div class="card" id="storeCard">
+    <div class="card-title">Store Information</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Store <span class="req">*</span></label>
+        <select id="storeSelect" required>
+          <option value="">— Select Store —</option>
+          <option value="INAH|BATHINDA">BATHINDA (INAH)</option>
+          <option value="INJ7|Surat Adajan">Surat Adajan (INJ7)</option>
+          <option value="INV6|MUSSOORIE">MUSSOORIE (INV6)</option>
+          <option value="INI5|Shimla">Shimla (INI5)</option>
+          <option value="IN9V|DEHARADUN">DEHRADUN (IN9V)</option>
+          <option value="INAJ|GOA">GOA (INAJ)</option>
+          <option value="INI8|BHOPAL">BHOPAL (INI8)</option>
+          <option value="INBK|Haldwani">Haldwani (INBK)</option>
+          <option value="INL8|BORIVALI">BORIVALI (INL8)</option>
+          <option value="INZ2|LULU MALL HYD">LULU MALL HYD (INZ2)</option>
+          <option value="INH7|INDORE">INDORE (INH7)</option>
+          <option value="ING9|JALANDHAR">JALANDHAR (ING9)</option>
+          <option value="INS2|VESU">VESU (INS2)</option>
+          <option value="IN1Z|Patiala">Patiala (IN1Z)</option>
+          <option value="INK2|JAMMU">JAMMU (INK2)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Date <span class="req">*</span></label>
+        <input type="date" id="dateInput" required>
+      </div>
+      <div class="form-group full">
+        <label>Manager Name <span class="req">*</span></label>
+        <input type="text" id="managerName" placeholder="Enter manager's full name" required>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOUR ENTRY CARD -->
+  <div class="card" id="hourCard">
+    <div class="card-title">Hourly Data Entry</div>
+
+    <div class="progress-label">
+      <span id="progressText">0 of 14 slots submitted today</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar" style="width:0%"></div>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 18px;">
+      <label>Hour Slot <span class="req">*</span></label>
+      <select id="hourSelect" required>
+        <option value="">— Select Hour —</option>
+        <option value="10:00">10:00 AM – 11:00 AM</option>
+        <option value="11:00">11:00 AM – 12:00 PM</option>
+        <option value="12:00">12:00 PM – 01:00 PM</option>
+        <option value="13:00">01:00 PM – 02:00 PM</option>
+        <option value="14:00">02:00 PM – 03:00 PM</option>
+        <option value="15:00">03:00 PM – 04:00 PM</option>
+        <option value="16:00">04:00 PM – 05:00 PM</option>
+        <option value="17:00">05:00 PM – 06:00 PM</option>
+        <option value="18:00">06:00 PM – 07:00 PM</option>
+        <option value="19:00">07:00 PM – 08:00 PM</option>
+        <option value="20:00">08:00 PM – 09:00 PM</option>
+        <option value="21:00">09:00 PM – 10:00 PM</option>
+        <option value="22:00">10:00 PM – 11:00 PM</option>
+        <option value="23:00">11:00 PM – 12:00 AM</option>
+      </select>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Sales Amount (₹) <span class="req">*</span></label>
+        <input type="number" id="salesAmount" placeholder="e.g. 45000" min="0" required>
+      </div>
+      <div class="form-group">
+        <label>No. of Transactions <span class="req">*</span></label>
+        <input type="number" id="transactions" placeholder="e.g. 32" min="0" required>
+      </div>
+      <div class="form-group full">
+        <label>Staff on Floor <span class="req">*</span></label>
+        <input type="number" id="staffCount" placeholder="e.g. 8" min="0" required>
+      </div>
+    </div>
+
+    <button class="btn-submit" id="submitBtn" onclick="handleSubmit()">
+      ⬆ Submit This Hour's Data
+    </button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ Data submitted successfully!</div>
+
+<script>
+  // ── Clock ──
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent =
+      now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+    document.getElementById('dateline').textContent =
+      now.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // ── Set today's date ──
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('dateInput').value = today;
+  document.getElementById('dateInput').max = today;
+
+  // ── Auto-select current hour ──
+  const currentHour = new Date().getHours();
+  const hourSelect = document.getElementById('hourSelect');
+  for (let opt of hourSelect.options) {
+    if (opt.value && parseInt(opt.value) === currentHour) {
+      opt.selected = true;
+      break;
+    }
+  }
+
+  // ── Submission tracking (in-session) ──
+  const submitted = {};
+
+  function getSlotKey(store, date, hour) {
+    return `${store}|${date}|${hour}`;
+  }
+
+  function updateProgress() {
+    const store = document.getElementById('storeSelect').value;
+    const date = document.getElementById('dateInput').value;
+    if (!store || !date) return;
+
+    let count = 0;
+    for (let h = 10; h <= 23; h++) {
+      if (submitted[getSlotKey(store, date, h + ':00')]) count++;
+    }
+    const pct = Math.round((count / 14) * 100);
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressText').textContent = `${count} of 14 slots submitted today`;
+    document.getElementById('progressPct').textContent = pct + '%';
+  }
+
+  function checkLock() {
+    const store = document.getElementById('storeSelect').value;
+    const date = document.getElementById('dateInput').value;
+    const hour = document.getElementById('hourSelect').value;
+    if (!store || !date || !hour) return;
+
+    const key = getSlotKey(store, date, hour);
+    const lockOverlay = document.getElementById('lockOverlay');
+    const hourCard = document.getElementById('hourCard');
+
+    if (submitted[key]) {
+      const nextH = parseInt(hour) + 1;
+      const nextLabel = nextH < 24
+        ? `${nextH > 12 ? nextH - 12 : nextH}:00 ${nextH >= 12 ? 'PM' : 'AM'}`
+        : 'End of Day';
+      document.getElementById('nextUnlockTime').textContent = nextLabel;
+      lockOverlay.classList.add('show');
+      hourCard.style.opacity = '0.4';
+      hourCard.style.pointerEvents = 'none';
+    } else {
+      lockOverlay.classList.remove('show');
+      hourCard.style.opacity = '1';
+      hourCard.style.pointerEvents = 'auto';
+    }
+  }
+
+  document.getElementById('storeSelect').addEventListener('change', () => { updateProgress(); checkLock(); });
+  document.getElementById('hourSelect').addEventListener('change', checkLock);
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  function handleSubmit() {
+    const store = document.getElementById('storeSelect').value;
+    const date = document.getElementById('dateInput').value;
+    const manager = document.getElementById('managerName').value.trim();
+    const hour = document.getElementById('hourSelect').value;
+    const sales = document.getElementById('salesAmount').value;
+    const txn = document.getElementById('transactions').value;
+    const staff = document.getElementById('staffCount').value;
+
+    if (!store) return alert('Please select a store.');
+    if (!manager) return alert('Please enter manager name.');
+    if (!hour) return alert('Please select the hour slot.');
+    if (!sales) return alert('Please enter sales amount.');
+    if (!txn) return alert('Please enter number of transactions.');
+    if (!staff) return alert('Please enter staff count.');
+
+    const storeParts = store.split('|');
+    const storeCode = storeParts[0];
+    const storeName = storeParts[1];
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Submitting...';
+
+    const payload = {
+      storeCode, storeName, date, manager, hour, sales, txn, staff,
+      timestamp: new Date().toISOString()
+    };
+
+    // ── REPLACE THIS URL WITH YOUR DEPLOYED APPS SCRIPT WEB APP URL ──
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxI8ZaykM11Mpn4W5wc8mtYTkN-zHw61t9dJkXaQOLiyMHm_anN-xHotDzqn4CjOGro/exec';
+
+    fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+    .then(() => {
+      submitted[getSlotKey(store, date, hour)] = true;
+      showToast('✓ Hour data submitted successfully!');
+      updateProgress();
+      checkLock();
+      document.getElementById('salesAmount').value = '';
+      document.getElementById('transactions').value = '';
+      document.getElementById('staffCount').value = '';
+      btn.disabled = false;
+      btn.textContent = '⬆ Submit This Hour\'s Data';
+    })
+    .catch(err => {
+      alert('Submission failed. Please check your internet connection.');
+      btn.disabled = false;
+      btn.textContent = '⬆ Submit This Hour\'s Data';
+    });
+  }
+</script>
+</body>
+</html>
